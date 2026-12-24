@@ -1,0 +1,15 @@
+version: "3.3"
+
+services:
+  openbooks:
+    image: evanbuss/openbooks:latest
+    command:
+      - "-n kavlispera"
+      - "--persist"
+    container_name: OpenBooks
+    hostname: openbooks
+    ports:
+      - "6081:80"
+    volumes:
+      - /opt/docker/openbooks:/books:rw
+    restart: "on-failure:5"
