@@ -1,0 +1,44 @@
+services:
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+
+configs:
+  caddyfile:
+    content: |
+      http://pihole.lan {
+          redir / /admin/ 302
+          reverse_proxy ${SERVER_IP}:8085
+      }
+
+      http://portainer.lan {
+          reverse_proxy ${SERVER_IP}:8000
+      }
+
+      http://cockpit.lan {
+          reverse_proxy https://${SERVER_IP}:9090 {
+              transport http {
+                  tls_insecure_skip_verify
+              }
+          }
+      }
+
+      https://vaultwarden.lan {
+          tls internal
+          reverse_proxy ${SERVER_IP}:8080
+      }
+
+volumes:
+  caddy_data:
+  caddy_config:
